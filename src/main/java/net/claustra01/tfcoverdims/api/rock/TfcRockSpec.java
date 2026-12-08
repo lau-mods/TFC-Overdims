@@ -18,7 +18,7 @@ import net.dries007.tfc.common.blocks.rock.Rock;
 import net.dries007.tfc.util.registry.RegistryRock;
 
 /**
- * Specification describing which TFC-compatible rock blocks and items to register for a rock family.
+ * Specification describing which TFC-compatible rock blocks and items to register or reuse for a rock family.
  */
 public final class TfcRockSpec<L extends LooseRockBlock> {
     private final String name;
@@ -26,8 +26,7 @@ public final class TfcRockSpec<L extends LooseRockBlock> {
     private final TfcRockNaming naming;
     private final MapColor mapColor;
     private final Function<BlockBehaviour.Properties, L> looseFactory;
-    @Nullable
-    private final Supplier<? extends Block> rawBlock;
+    private final Map<Rock.BlockType, Supplier<? extends Block>> existingBlocks;
     @Nullable
     private final Supplier<? extends Item> existingBrickItem;
     @Nullable
@@ -45,7 +44,20 @@ public final class TfcRockSpec<L extends LooseRockBlock> {
         if (builder.existingBrickItem != null && builder.registerBrick) {
             throw new IllegalArgumentException("Cannot specify both existingBrickItem and withBrickItem");
         }
-        this.rawBlock = builder.rawBlock;
+        if (builder.registerLoose && builder.blockTypes.containsKey(Rock.BlockType.LOOSE)) {
+            throw new IllegalArgumentException("Cannot register the loose rock from both withLooseRock and withBlockType");
+        }
+        for (Rock.BlockType type : builder.existingBlocks.keySet()) {
+            if (builder.blockTypes.containsKey(type)) {
+                throw new IllegalArgumentException("Cannot both register and reuse an existing block for " + type);
+            }
+            if (type == Rock.BlockType.LOOSE && builder.registerLoose) {
+                throw new IllegalArgumentException("Cannot both register the loose rock and reuse an existing loose block");
+            }
+        }
+        Map<Rock.BlockType, Supplier<? extends Block>> existingBlockCopy = new EnumMap<>(Rock.BlockType.class);
+        existingBlockCopy.putAll(builder.existingBlocks);
+        this.existingBlocks = Collections.unmodifiableMap(existingBlockCopy);
         this.existingBrickItem = builder.existingBrickItem;
         this.looseRockPath = builder.registerLoose
             ? (builder.loosePath != null ? builder.loosePath : naming.looseBlock(name))
@@ -91,9 +103,12 @@ public final class TfcRockSpec<L extends LooseRockBlock> {
         return looseFactory;
     }
 
-    @Nullable
-    public Supplier<? extends Block> rawBlock() {
-        return rawBlock;
+    public Map<Rock.BlockType, Supplier<? extends Block>> existingBlocks() {
+        return existingBlocks;
+    }
+
+    public Optional<Supplier<? extends Block>> existingBlock(Rock.BlockType type) {
+        return Optional.ofNullable(existingBlocks.get(Objects.requireNonNull(type, "type")));
     }
 
     @Nullable
@@ -117,11 +132,10 @@ public final class TfcRockSpec<L extends LooseRockBlock> {
         private final String name;
         private final RegistryRock baseRock;
         private final Function<BlockBehaviour.Properties, L> looseFactory;
+        private final Map<Rock.BlockType, Supplier<? extends Block>> existingBlocks = new EnumMap<>(Rock.BlockType.class);
         private final Map<Rock.BlockType, Optional<String>> blockTypes = new EnumMap<>(Rock.BlockType.class);
         private TfcRockNaming naming = TfcRockNaming.FLAT;
         private MapColor mapColor;
-        @Nullable
-        private Supplier<? extends Block> rawBlock;
         @Nullable
         private Supplier<? extends Item> existingBrickItem;
         private boolean registerLoose;
@@ -152,8 +166,17 @@ public final class TfcRockSpec<L extends LooseRockBlock> {
             return this;
         }
 
-        public Builder<L> rawBlock(Supplier<? extends Block> rawBlock) {
-            this.rawBlock = Objects.requireNonNull(rawBlock, "rawBlock");
+        public Builder<L> existingBlock(Rock.BlockType type, Block block) {
+            Objects.requireNonNull(block, "block");
+            return existingBlock(type, () -> block);
+        }
+
+        public Builder<L> existingBlock(Rock.BlockType type, Supplier<? extends Block> block) {
+            Objects.requireNonNull(type, "type");
+            Objects.requireNonNull(block, "block");
+            if (existingBlocks.putIfAbsent(type, block) != null) {
+                throw new IllegalArgumentException("Duplicate existing block for " + type);
+            }
             return this;
         }
 

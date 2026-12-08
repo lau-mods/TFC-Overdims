@@ -1,6 +1,7 @@
 package net.claustra01.tfcoverdims.api.rock;
 
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -24,16 +25,15 @@ import net.dries007.tfc.common.blocks.rock.RockDisplayCategory;
 import net.dries007.tfc.util.registry.RegistryRock;
 
 /**
- * Registered TFC rock family implementing {@link RegistryRock} by combining newly registered blocks with
- * an existing {@link RegistryRock} baseline.
+ * Registered TFC rock family implementing {@link RegistryRock} by combining newly registered blocks,
+ * reused existing blocks, and an existing {@link RegistryRock} baseline.
  */
 public final class TfcRockSet<L extends LooseRockBlock> implements RegistryRock {
     private final ResourceLocation id;
     private final String name;
     private final RegistryRock baseRock;
     private final MapColor mapColor;
-    @Nullable
-    private final Supplier<? extends Block> existingRawBlock;
+    private final Map<Rock.BlockType, Supplier<? extends Block>> existingBlocks;
     @Nullable
     private final Supplier<? extends Item> existingBrickItem;
     @Nullable
@@ -50,7 +50,7 @@ public final class TfcRockSet<L extends LooseRockBlock> implements RegistryRock 
         String name,
         RegistryRock baseRock,
         MapColor mapColor,
-        @Nullable Supplier<? extends Block> existingRawBlock,
+        Map<Rock.BlockType, Supplier<? extends Block>> existingBlocks,
         @Nullable Supplier<? extends Item> existingBrickItem,
         @Nullable DeferredBlock<L> looseBlock,
         @Nullable DeferredItem<BlockItem> looseItem,
@@ -62,7 +62,9 @@ public final class TfcRockSet<L extends LooseRockBlock> implements RegistryRock 
         this.name = Objects.requireNonNull(name, "name");
         this.baseRock = Objects.requireNonNull(baseRock, "baseRock");
         this.mapColor = Objects.requireNonNull(mapColor, "mapColor");
-        this.existingRawBlock = existingRawBlock;
+        Map<Rock.BlockType, Supplier<? extends Block>> existingBlockCopy = new EnumMap<>(Rock.BlockType.class);
+        existingBlockCopy.putAll(Objects.requireNonNull(existingBlocks, "existingBlocks"));
+        this.existingBlocks = Collections.unmodifiableMap(existingBlockCopy);
         this.existingBrickItem = existingBrickItem;
         this.looseBlock = looseBlock;
         this.looseItem = looseItem;
@@ -119,44 +121,28 @@ public final class TfcRockSet<L extends LooseRockBlock> implements RegistryRock 
         return Optional.ofNullable(existingBrickItem);
     }
 
-    public DeferredBlock<Block> cobbleBlock() {
-        return block(Rock.BlockType.COBBLE);
-    }
-
-    public DeferredItem<BlockItem> cobbleItem() {
-        return blockItem(Rock.BlockType.COBBLE);
-    }
-
-    public Optional<DeferredBlock<Block>> optionalCobbleBlock() {
-        return Optional.ofNullable(blocks.get(Rock.BlockType.COBBLE));
-    }
-
-    public DeferredBlock<Block> hardenedBlock() {
-        return block(Rock.BlockType.HARDENED);
-    }
-
-    public DeferredItem<BlockItem> hardenedItem() {
-        return blockItem(Rock.BlockType.HARDENED);
-    }
-
-    public Optional<DeferredBlock<Block>> optionalHardenedBlock() {
-        return Optional.ofNullable(blocks.get(Rock.BlockType.HARDENED));
-    }
-
     public DeferredBlock<Block> block(Rock.BlockType type) {
-        DeferredBlock<Block> block = blocks.get(type);
+        DeferredBlock<Block> block = blocks.get(Objects.requireNonNull(type, "type"));
         if (block == null) {
             throw new IllegalStateException("No block of type " + type + " registered for rock " + id);
         }
         return block;
     }
 
+    public Optional<DeferredBlock<Block>> optionalBlock(Rock.BlockType type) {
+        return Optional.ofNullable(blocks.get(Objects.requireNonNull(type, "type")));
+    }
+
     public DeferredItem<BlockItem> blockItem(Rock.BlockType type) {
-        DeferredItem<BlockItem> item = blockItems.get(type);
+        DeferredItem<BlockItem> item = blockItems.get(Objects.requireNonNull(type, "type"));
         if (item == null) {
             throw new IllegalStateException("No block item of type " + type + " registered for rock " + id);
         }
         return item;
+    }
+
+    public Optional<DeferredItem<BlockItem>> optionalBlockItem(Rock.BlockType type) {
+        return Optional.ofNullable(blockItems.get(Objects.requireNonNull(type, "type")));
     }
 
     public Map<Rock.BlockType, DeferredBlock<Block>> blocks() {
@@ -167,15 +153,12 @@ public final class TfcRockSet<L extends LooseRockBlock> implements RegistryRock 
         return blockItems;
     }
 
-    public Supplier<? extends Block> rawBlockSupplier() {
-        DeferredBlock<Block> registered = blocks.get(Rock.BlockType.RAW);
-        if (registered != null) {
-            return registered;
-        }
-        if (existingRawBlock != null) {
-            return existingRawBlock;
-        }
-        return baseRock.getBlock(Rock.BlockType.RAW);
+    public Map<Rock.BlockType, Supplier<? extends Block>> existingBlocks() {
+        return existingBlocks;
+    }
+
+    public Optional<Supplier<? extends Block>> existingBlock(Rock.BlockType type) {
+        return Optional.ofNullable(existingBlocks.get(Objects.requireNonNull(type, "type")));
     }
 
     @Override
@@ -207,8 +190,9 @@ public final class TfcRockSet<L extends LooseRockBlock> implements RegistryRock 
         if (registered != null) {
             return registered;
         }
-        if (type == Rock.BlockType.RAW && existingRawBlock != null) {
-            return existingRawBlock;
+        Supplier<? extends Block> existing = existingBlocks.get(type);
+        if (existing != null) {
+            return existing;
         }
         return baseRock.getBlock(type);
     }

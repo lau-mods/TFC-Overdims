@@ -145,7 +145,7 @@ public final class ApiIntegrationGameTests {
             extItems,
             TfcRockSpec.builder("moonstone", Rock.GRANITE)
                 .mapColor(MapColor.COLOR_PURPLE)
-                .rawBlock(() -> Blocks.DEEPSLATE)
+                .existingBlock(Rock.BlockType.RAW, Blocks.DEEPSLATE)
                 .withLooseRock()
                 .withBrickItem()
                 .withCobble()
@@ -157,16 +157,18 @@ public final class ApiIntegrationGameTests {
             "Rock set id must use caller namespace");
         helper.assertTrue(moonstone.looseBlock().getId().equals(ResourceLocation.fromNamespaceAndPath("examplemod", "loose_moonstone"))
             && moonstone.brickItem().getId().equals(ResourceLocation.fromNamespaceAndPath("examplemod", "moonstone_brick"))
-            && moonstone.cobbleBlock().getId().equals(ResourceLocation.fromNamespaceAndPath("examplemod", "cobble_moonstone"))
-            && moonstone.hardenedBlock().getId().equals(ResourceLocation.fromNamespaceAndPath("examplemod", "hardened_moonstone"))
+            && moonstone.block(Rock.BlockType.COBBLE).getId().equals(ResourceLocation.fromNamespaceAndPath("examplemod", "cobble_moonstone"))
+            && moonstone.block(Rock.BlockType.HARDENED).getId().equals(ResourceLocation.fromNamespaceAndPath("examplemod", "hardened_moonstone"))
             && moonstone.block(Rock.BlockType.SMOOTH).getId().equals(ResourceLocation.fromNamespaceAndPath("examplemod", "smooth_moonstone")),
             "FLAT naming must generate expected block and item IDs");
         helper.assertTrue(moonstone.color() == MapColor.COLOR_PURPLE
             && moonstone.displayCategory() == Rock.GRANITE.displayCategory()
             && moonstone.category() == Rock.GRANITE.category()
             && moonstone.getAnvil() == Rock.GRANITE.getAnvil()
-            && moonstone.rawBlockSupplier().get() == Blocks.DEEPSLATE,
-            "RockSet must implement RegistryRock delegation");
+            && moonstone.getBlock(Rock.BlockType.RAW).get() == Blocks.DEEPSLATE
+            && moonstone.existingBlock(Rock.BlockType.RAW).orElseThrow().get() == Blocks.DEEPSLATE
+            && moonstone.optionalBlock(Rock.BlockType.RAW).isEmpty(),
+            "RockSet must implement RegistryRock delegation and expose reused blocks");
 
         TfcRockSet<LooseRockBlock> starrock = TfcRockApi.createDetached(
             extBlocks,
@@ -179,7 +181,7 @@ public final class ApiIntegrationGameTests {
                 .build()
         );
         helper.assertTrue(starrock.looseBlock().getId().equals(ResourceLocation.fromNamespaceAndPath("examplemod", "rock/loose/starrock"))
-            && starrock.cobbleBlock().getId().equals(ResourceLocation.fromNamespaceAndPath("examplemod", "rock/cobble/starrock"))
+            && starrock.block(Rock.BlockType.COBBLE).getId().equals(ResourceLocation.fromNamespaceAndPath("examplemod", "rock/cobble/starrock"))
             && starrock.brickItemSupplier().orElseThrow().get() == Items.BRICK
             && starrock.optionalBrickItem().isEmpty(),
             "TFC naming and existingBrickItem must work together");
@@ -193,6 +195,55 @@ public final class ApiIntegrationGameTests {
             invalidBrickSpec = true;
         }
         helper.assertTrue(invalidBrickSpec, "Spec must reject both existingBrickItem and withBrickItem");
+
+        boolean invalidExistingBlockSpec = false;
+        try {
+            TfcRockSpec.builder("bad_cobble", Rock.BASALT)
+                .existingBlock(Rock.BlockType.COBBLE, Blocks.COBBLED_DEEPSLATE)
+                .withCobble()
+                .build();
+        } catch (IllegalArgumentException expected) {
+            invalidExistingBlockSpec = true;
+        }
+        helper.assertTrue(invalidExistingBlockSpec, "Spec must reject both existingBlock and a registered block for the same type");
+
+        DeferredRegister.Blocks deepslateBlocks = DeferredRegister.createBlocks("examplemod");
+        DeferredRegister.Items deepslateItems = DeferredRegister.createItems("examplemod");
+        TfcRockSet<LooseRockBlock> deepslate = TfcRockApi.createDetached(
+            deepslateBlocks,
+            deepslateItems,
+            TfcRockSpec.builder("deepslate", Rock.SLATE)
+                .existingBlock(Rock.BlockType.RAW, Blocks.DEEPSLATE)
+                .existingBlock(Rock.BlockType.COBBLE, Blocks.COBBLED_DEEPSLATE)
+                .existingBlock(Rock.BlockType.SMOOTH, Blocks.POLISHED_DEEPSLATE)
+                .existingBlock(Rock.BlockType.BRICKS, Blocks.DEEPSLATE_BRICKS)
+                .existingBlock(Rock.BlockType.CRACKED_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS)
+                .existingBlock(Rock.BlockType.CHISELED, Blocks.CHISELED_DEEPSLATE)
+                .withLooseRock()
+                .withBrickItem()
+                .withHardened()
+                .build()
+        );
+        helper.assertTrue(deepslateBlocks.getEntries().size() == 2
+            && deepslate.looseBlock().getId().equals(ResourceLocation.fromNamespaceAndPath("examplemod", "loose_deepslate"))
+            && deepslate.block(Rock.BlockType.HARDENED).getId().equals(ResourceLocation.fromNamespaceAndPath("examplemod", "hardened_deepslate"))
+            && deepslate.optionalBlock(Rock.BlockType.COBBLE).isEmpty(),
+            "Rock set must register only missing blocks and reuse existing cobble/brick blocks");
+        helper.assertTrue(deepslate.getBlock(Rock.BlockType.RAW).get() == Blocks.DEEPSLATE
+            && deepslate.getBlock(Rock.BlockType.COBBLE).get() == Blocks.COBBLED_DEEPSLATE
+            && deepslate.getBlock(Rock.BlockType.SMOOTH).get() == Blocks.POLISHED_DEEPSLATE
+            && deepslate.getBlock(Rock.BlockType.BRICKS).get() == Blocks.DEEPSLATE_BRICKS
+            && deepslate.getBlock(Rock.BlockType.CRACKED_BRICKS).get() == Blocks.CRACKED_DEEPSLATE_BRICKS
+            && deepslate.getBlock(Rock.BlockType.CHISELED).get() == Blocks.CHISELED_DEEPSLATE
+            && deepslate.existingBlock(Rock.BlockType.COBBLE).orElseThrow().get() == Blocks.COBBLED_DEEPSLATE,
+            "RegistryRock lookup must return reused Deepslate blocks");
+        helper.assertTrue(OverdimsRocks.NETHERRACK.getBlock(Rock.BlockType.BRICKS).get() == Blocks.NETHER_BRICKS
+            && OverdimsRocks.NETHERRACK.getBlock(Rock.BlockType.CRACKED_BRICKS).get() == Blocks.CRACKED_NETHER_BRICKS
+            && OverdimsRocks.BLACKSTONE.getBlock(Rock.BlockType.SMOOTH).get() == Blocks.POLISHED_BLACKSTONE
+            && OverdimsRocks.BLACKSTONE.getBlock(Rock.BlockType.BRICKS).get() == Blocks.POLISHED_BLACKSTONE_BRICKS
+            && OverdimsRocks.BLACKSTONE.getBlock(Rock.BlockType.BUTTON).get() == Blocks.POLISHED_BLACKSTONE_BUTTON
+            && OverdimsRocks.END_STONE.getBlock(Rock.BlockType.BRICKS).get() == Blocks.END_STONE_BRICKS,
+            "Overdims rock sets must map existing Vanilla blocks through the API");
 
         var level = helper.getLevel();
         BlockPos ceiling = helper.absolutePos(new BlockPos(3, 5, 3));

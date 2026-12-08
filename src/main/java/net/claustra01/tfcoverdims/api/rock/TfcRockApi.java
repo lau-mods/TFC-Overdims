@@ -73,7 +73,7 @@ public final class TfcRockApi {
             spec.name(),
             spec.baseRock(),
             spec.mapColor(),
-            spec.rawBlock(),
+            spec.existingBlocks(),
             spec.existingBrickItem(),
             looseBlock,
             looseItem,

@@ -1,9 +1,10 @@
 package net.claustra01.tfcoverdims.worldgen;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import net.dries007.tfc.common.blocks.rock.Rock;
 
 import net.claustra01.tfcoverdims.TFCOverdims;
 import net.claustra01.tfcoverdims.api.rock.TfcRockApi;
@@ -16,14 +17,14 @@ public final class OverdimsFeatures {
         TfcRockApi.registerUndersideHardeningFeature(
             FEATURES,
             "harden_nether_ceiling",
-            () -> Blocks.NETHERRACK,
-            OverdimsRocks.NETHERRACK.hardenedBlock()
+            OverdimsRocks.NETHERRACK.getBlock(Rock.BlockType.RAW),
+            OverdimsRocks.NETHERRACK.block(Rock.BlockType.HARDENED)
         );
         TfcRockApi.registerUndersideHardeningFeature(
             FEATURES,
             "harden_end_underside",
-            () -> Blocks.END_STONE,
-            OverdimsRocks.END_STONE.hardenedBlock()
+            OverdimsRocks.END_STONE.getBlock(Rock.BlockType.RAW),
+            OverdimsRocks.END_STONE.block(Rock.BlockType.HARDENED)
         );
     }
 

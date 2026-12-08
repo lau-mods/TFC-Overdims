@@ -70,7 +70,11 @@ M12 の Nether Gravel 置換、および GameTest / E2E シナリオを実装し
   破壊・支持ブロック消失時の loot も COUNT と同数。流体処理と回収は基底に従う。
   石材 API (`TfcRockApi`, `TfcRockSpec`, `TfcRockSet`, `TfcRockNaming`) により、
   `RegistryRock` を実装した部分・完全石材セットを任意の名前空間に登録でき、
-  本体の岩石登録は `.common.rock.OverdimsRocks` で行う。
+  `existingBlock(Rock.BlockType, Block)` で既存ブロックを再登録せずに組み込める。
+  本体では Netherrack の RAW / BRICKS / CRACKED_BRICKS / CHISELED、Blackstone の RAW / SMOOTH /
+  BRICKS / CRACKED_BRICKS / CHISELED / PRESSURE_PLATE / BUTTON、End Stone の RAW / BRICKS を
+  Vanilla ブロックへ対応付け、`RegistryRock.getBlock` は登録済み Loose Rock、登録済みブロック、
+  既存ブロック、基準岩石の順で解決する。本体の岩石登録は `.common.rock.OverdimsRocks` で行う。
 - Netherrack / Blackstone / End Stone の block loot のみを上書きする。
   `tfc:is_isolated` なら元ブロック1個、それ以外は対応する Loose Rock を uniform 2～4個。
   3種を `tfc:breaks_when_isolated` に追加して TFC の孤立検出を使う。
@@ -377,6 +381,8 @@ M12 の Nether Gravel 置換、および GameTest / E2E シナリオを実装し
   対象岩石のみを対応する Hardened に置き換える。構造物の bounding box 内は除外する。
 - API 統合検証は `ApiIntegrationGameTests`（`climateApiCustomDimension`、
   `rockApiCustomNamespace`、`woodApiCustomNamespaceAndBonemeal`、`apiPackageIsolation`）で行う。
+  `rockApiCustomNamespace` は Deepslate の各 BlockType を既存ブロックへ対応付けた
+  部分セットを登録し、不足分だけが新規登録されることと `getBlock` の解決順を検証する。
 - GameTest は F017-001=`cobblecraft`、F017-002=`hardenedcraft`、
   F017-003 / F019-003=`rockcollapserules`、
   F017-002 / F017-003=`hardenedloot`、F019-001 / F019-002=
