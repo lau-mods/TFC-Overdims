@@ -1,0 +1,10 @@
+{
+  "parent": "tfc:block/scribing_table",
+  "textures": {
+    "leg": "tfcoverdims:block/wood/log/crimson",
+    "misc": "tfc:block/wood/scribing_table/scribing_paraphernalia",
+    "particle": "tfcoverdims:block/wood/planks/crimson",
+    "side": "tfcoverdims:block/wood/planks/crimson",
+    "top": "tfcoverdims:block/wood/scribing_table/crimson"
+  }
+}

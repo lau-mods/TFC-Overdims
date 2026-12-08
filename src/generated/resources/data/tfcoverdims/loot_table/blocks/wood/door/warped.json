@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "tfcoverdims:wood/door/warped",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "half": "lower"
+              }
+            }
+          ],
+          "name": "tfcoverdims:wood/door/warped"
+        }
+      ],
+      "name": "loot_pool",
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "tfcoverdims:blocks/wood/door/warped"
+}

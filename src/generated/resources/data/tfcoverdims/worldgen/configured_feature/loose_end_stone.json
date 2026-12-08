@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "tfc:random_property",
+      "property": "count",
+      "state": "tfcoverdims:loose_end_stone"
+    }
+  }
+}

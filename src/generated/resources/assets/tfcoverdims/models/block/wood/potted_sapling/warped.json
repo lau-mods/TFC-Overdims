@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/flower_pot_cross",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "dirt": "tfc:block/dirt/entisol",
+    "plant": "tfcoverdims:block/wood/sapling/warped"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "bare": {
+    "parent": "tfcoverdims:block/wood/leaves/bare/warped"
+  },
+  "blooming": {
+    "parent": "tfcoverdims:block/wood/leaves/blooming/warped"
+  },
+  "dense_leaves": {
+    "parent": "tfcoverdims:block/wood/leaves/dense_leaves/warped"
+  },
+  "loader": "tfc:leaves",
+  "render_type": "minecraft:cutout_mipped",
+  "sparse_leaves": {
+    "parent": "tfcoverdims:block/wood/leaves/sparse_leaves/warped"
+  }
+}

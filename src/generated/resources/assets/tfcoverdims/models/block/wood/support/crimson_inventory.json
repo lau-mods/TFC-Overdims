@@ -1,0 +1,6 @@
+{
+  "parent": "tfc:block/wood/support/inventory",
+  "textures": {
+    "texture": "tfcoverdims:block/wood/sheet/crimson"
+  }
+}

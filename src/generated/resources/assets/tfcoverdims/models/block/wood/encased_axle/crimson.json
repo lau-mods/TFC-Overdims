@@ -1,0 +1,11 @@
+{
+  "parent": "tfc:block/ore_column",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "end": "tfcoverdims:block/wood/planks/crimson",
+    "overlay": "tfc:block/axle_casing",
+    "overlay_end": "tfc:block/axle_casing_front",
+    "particle": "tfcoverdims:block/wood/stripped_log/crimson",
+    "side": "tfcoverdims:block/wood/stripped_log/crimson"
+  }
+}

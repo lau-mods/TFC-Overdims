@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "tfcoverdims:block/wood/planks/warped_slab"
+    },
+    "type=double": {
+      "model": "tfcoverdims:block/wood/planks/warped"
+    },
+    "type=top": {
+      "model": "tfcoverdims:block/wood/planks/warped_slab_top"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "tfc:block/blooming_leaves",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "leaves": "tfcoverdims:block/wood/leaves/sparse_leaves/crimson",
+    "overlay": "tfcoverdims:block/wood/leaves/blooming/crimson"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "tfcoverdims:wood/sluice/warped",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "upper": "true"
+              }
+            }
+          ],
+          "name": "tfcoverdims:wood/sluice/warped"
+        }
+      ],
+      "name": "loot_pool",
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "tfcoverdims:blocks/wood/sluice/warped"
+}

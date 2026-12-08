@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "tfcoverdims:block/wood/planks/warped",
+    "east": "tfcoverdims:block/wood/workbench/warped_side",
+    "north": "tfcoverdims:block/wood/workbench/warped_front",
+    "particle": "tfcoverdims:block/wood/workbench/warped_front",
+    "south": "tfcoverdims:block/wood/workbench/warped_side",
+    "up": "tfcoverdims:block/wood/workbench/warped_top",
+    "west": "tfcoverdims:block/wood/workbench/warped_front"
+  }
+}

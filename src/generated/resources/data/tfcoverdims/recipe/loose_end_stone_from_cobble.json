@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "tfcoverdims:cobble_end_stone"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "tfcoverdims:loose_end_stone"
+  }
+}

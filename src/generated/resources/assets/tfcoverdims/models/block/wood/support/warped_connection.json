@@ -1,0 +1,7 @@
+{
+  "parent": "tfc:block/wood/support/connection",
+  "textures": {
+    "particle": "tfcoverdims:block/wood/sheet/warped",
+    "texture": "tfcoverdims:block/wood/sheet/warped"
+  }
+}

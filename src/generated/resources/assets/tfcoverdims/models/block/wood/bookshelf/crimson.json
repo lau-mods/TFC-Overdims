@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/chiseled_bookshelf",
+  "textures": {
+    "side": "tfcoverdims:block/wood/bookshelf/side_crimson",
+    "top": "tfcoverdims:block/wood/bookshelf/top_crimson"
+  }
+}

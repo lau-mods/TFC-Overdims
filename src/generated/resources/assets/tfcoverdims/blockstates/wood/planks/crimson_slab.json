@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "tfcoverdims:block/wood/planks/crimson_slab"
+    },
+    "type=double": {
+      "model": "tfcoverdims:block/wood/planks/crimson"
+    },
+    "type=top": {
+      "model": "tfcoverdims:block/wood/planks/crimson_slab_top"
+    }
+  }
+}

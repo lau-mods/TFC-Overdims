@@ -1,0 +1,7 @@
+{
+  "parent": "tfc:block/ore",
+  "textures": {
+    "all": "tfcoverdims:block/wood/planks/crimson",
+    "overlay": "tfc:block/axle_casing_front"
+  }
+}

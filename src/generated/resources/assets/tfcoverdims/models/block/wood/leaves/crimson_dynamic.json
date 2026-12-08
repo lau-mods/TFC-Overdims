@@ -1,0 +1,16 @@
+{
+  "bare": {
+    "parent": "tfcoverdims:block/wood/leaves/bare/crimson"
+  },
+  "blooming": {
+    "parent": "tfcoverdims:block/wood/leaves/blooming/crimson"
+  },
+  "dense_leaves": {
+    "parent": "tfcoverdims:block/wood/leaves/dense_leaves/crimson"
+  },
+  "loader": "tfc:leaves",
+  "render_type": "minecraft:cutout_mipped",
+  "sparse_leaves": {
+    "parent": "tfcoverdims:block/wood/leaves/sparse_leaves/crimson"
+  }
+}

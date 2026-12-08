@@ -1,0 +1,9 @@
+{
+  "parent": "tfc:block/barrel_side",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "tfcoverdims:block/wood/planks/warped",
+    "planks": "tfcoverdims:block/wood/planks/warped",
+    "sheet": "tfcoverdims:block/wood/sheet/warped"
+  }
+}

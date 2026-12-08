@@ -1,0 +1,8 @@
+{
+  "values": [
+    "tfcoverdims:wood/log/warped",
+    "tfcoverdims:wood/stripped_log/warped",
+    "tfcoverdims:wood/wood/warped",
+    "tfcoverdims:wood/stripped_wood/warped"
+  ]
+}

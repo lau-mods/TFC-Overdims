@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "tfcoverdims:block/wood/lectern/warped",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "tfcoverdims:block/wood/lectern/warped"
+    },
+    "facing=south": {
+      "model": "tfcoverdims:block/wood/lectern/warped",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tfcoverdims:block/wood/lectern/warped",
+      "y": 270
+    }
+  }
+}

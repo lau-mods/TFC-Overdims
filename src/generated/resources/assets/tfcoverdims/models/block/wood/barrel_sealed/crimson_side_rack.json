@@ -1,0 +1,9 @@
+{
+  "parent": "tfc:block/barrel_side_sealed_rack",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "tfcoverdims:block/wood/planks/crimson",
+    "planks": "tfcoverdims:block/wood/planks/crimson",
+    "sheet": "tfcoverdims:block/wood/sheet/crimson"
+  }
+}

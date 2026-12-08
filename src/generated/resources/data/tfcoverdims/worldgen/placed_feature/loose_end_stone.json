@@ -1,0 +1,36 @@
+{
+  "feature": "tfcoverdims:loose_end_stone",
+  "placement": [
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": "minecraft:air"
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": "minecraft:end_stone",
+            "offset": [
+              0,
+              -1,
+              0
+            ]
+          },
+          {
+            "type": "minecraft:would_survive",
+            "state": {
+              "Name": "tfcoverdims:loose_end_stone",
+              "Properties": {
+                "count": "1",
+                "fluid": "empty"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

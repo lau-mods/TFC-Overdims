@@ -1,0 +1,7 @@
+{
+  "parent": "block/leaves",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "all": "tfcoverdims:block/wood/leaves/dense_leaves/crimson"
+  }
+}

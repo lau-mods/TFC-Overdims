@@ -1,0 +1,6 @@
+{
+  "parent": "tfc:block/bladed_axle",
+  "textures": {
+    "wood": "tfcoverdims:block/wood/sheet/warped"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/chiseled_bookshelf_inventory",
+  "textures": {
+    "front": "tfcoverdims:block/wood/bookshelf/crimson_empty",
+    "side": "tfcoverdims:block/wood/bookshelf/side_crimson",
+    "top": "tfcoverdims:block/wood/bookshelf/top_crimson"
+  }
+}

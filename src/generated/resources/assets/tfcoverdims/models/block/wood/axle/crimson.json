@@ -1,0 +1,6 @@
+{
+  "parent": "tfc:block/axle",
+  "textures": {
+    "wood": "tfcoverdims:block/wood/sheet/crimson"
+  }
+}

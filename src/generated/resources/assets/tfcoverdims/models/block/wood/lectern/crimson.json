@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/lectern",
+  "textures": {
+    "base": "tfcoverdims:block/wood/lectern/crimson/base",
+    "bottom": "tfcoverdims:block/wood/planks/crimson",
+    "front": "tfcoverdims:block/wood/lectern/crimson/front",
+    "particle": "tfcoverdims:block/wood/lectern/crimson/sides",
+    "sides": "tfcoverdims:block/wood/lectern/crimson/sides",
+    "top": "tfcoverdims:block/wood/lectern/crimson/top"
+  }
+}
