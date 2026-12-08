@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-import net.claustra01.tfcoverdims.climate.ClimateDisplayName;
+import net.claustra01.tfcoverdims.api.climate.TfcClimateApi;
 
 @Mixin(value = ClimateScreen.class, remap = false)
 public abstract class ClimateScreenMixin {
@@ -17,6 +17,6 @@ public abstract class ClimateScreenMixin {
     private MutableComponent dimensionClimateName(Enum<?> classification) {
         var level = Minecraft.getInstance().level;
         return level == null ? Helpers.translateEnum(classification)
-            : ClimateDisplayName.forDimension(level.dimension(), classification);
+            : TfcClimateApi.resolveDisplayName(level.dimension(), classification);
     }
 }

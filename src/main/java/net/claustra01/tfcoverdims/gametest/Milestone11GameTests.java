@@ -49,7 +49,7 @@ import net.dries007.tfc.common.recipes.LandslideRecipe;
 import net.dries007.tfc.util.loot.TFCLoot;
 
 import net.claustra01.tfcoverdims.TFCOverdims;
-import net.claustra01.tfcoverdims.worldgen.HardenUndersideFeature;
+import net.claustra01.tfcoverdims.api.rock.HardenUndersideFeature;
 
 @GameTestHolder(TFCOverdims.MOD_ID)
 @PrefixGameTestTemplate(false)

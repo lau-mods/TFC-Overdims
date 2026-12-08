@@ -21,9 +21,8 @@ import net.dries007.tfc.util.calendar.ICalendar;
 import net.dries007.tfc.util.climate.Climate;
 
 import net.claustra01.tfcoverdims.TFCOverdims;
+import net.claustra01.tfcoverdims.climate.OverdimsClimateModels;
 import net.claustra01.tfcoverdims.common.growth.CalendarGrowth;
-import net.claustra01.tfcoverdims.climate.NetherClimateModel;
-import net.claustra01.tfcoverdims.climate.EndClimateModel;
 
 @GameTestHolder(TFCOverdims.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -42,9 +41,9 @@ public final class GrowthGameTests {
         }
         end.setBlockAndUpdate(flower.below(), Blocks.END_STONE.defaultBlockState());
         end.setBlockAndUpdate(flower, Blocks.CHORUS_FLOWER.defaultBlockState());
-        helper.assertTrue(Climate.get(nether) == NetherClimateModel.INSTANCE
+        helper.assertTrue(Climate.get(nether) == OverdimsClimateModels.NETHER_MODEL
             && nether.getBlockState(wart).canSurvive(nether, wart), "Wart needs Nether climate and Soul Sand");
-        helper.assertTrue(Climate.get(end) == EndClimateModel.INSTANCE
+        helper.assertTrue(Climate.get(end) == OverdimsClimateModels.END_MODEL
             && end.getBlockState(flower).canSurvive(end, flower), "Chorus needs End climate and End Stone");
         Calendars.SERVER.skipForwardBy(CalendarGrowth.interval(Calendars.SERVER));
         nether.getBlockState(wart).randomTick(nether, wart, RandomSource.create(0));

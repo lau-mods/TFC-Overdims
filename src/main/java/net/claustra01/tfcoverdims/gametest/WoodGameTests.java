@@ -76,7 +76,8 @@ import net.dries007.tfc.util.data.Support;
 import net.dries007.tfc.world.feature.tree.RandomTreeConfig;
 
 import net.claustra01.tfcoverdims.TFCOverdims;
-import net.claustra01.tfcoverdims.climate.NetherClimateModel;
+import net.claustra01.tfcoverdims.api.wood.TfcWoodApi;
+import net.claustra01.tfcoverdims.climate.OverdimsClimateModels;
 import net.claustra01.tfcoverdims.common.wood.OverdimsWood;
 import net.claustra01.tfcoverdims.common.wood.OverdimsWoodBlocks;
 
@@ -86,7 +87,7 @@ public final class WoodGameTests {
     @GameTest(template = "empty", batch = "climate", timeoutTicks = 200)
     public static void netherSaplingGrowth(GameTestHelper helper) {
         ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
-        helper.assertTrue(nether != null && Climate.get(nether) == NetherClimateModel.INSTANCE,
+        helper.assertTrue(nether != null && Climate.get(nether) == OverdimsClimateModels.NETHER_MODEL,
             "Nether saplings must use the Nether climate model");
         for (OverdimsWood wood : OverdimsWood.values()) {
             BlockPos pos = new BlockPos(264 + 64 * wood.ordinal(), 80, 264);
@@ -95,7 +96,7 @@ public final class WoodGameTests {
             }
             nether.setBlockAndUpdate(pos.below(),
                 (wood == OverdimsWood.CRIMSON ? Blocks.CRIMSON_NYLIUM : Blocks.WARPED_NYLIUM).defaultBlockState());
-            TFCSaplingBlock sapling = (TFCSaplingBlock) OverdimsWoodBlocks.WOODS.get(wood).get(Wood.BlockType.SAPLING).get();
+            TFCSaplingBlock sapling = (TFCSaplingBlock) OverdimsWoodBlocks.SETS.get(wood).block(Wood.BlockType.SAPLING).get();
             nether.setBlockAndUpdate(pos, sapling.defaultBlockState());
             helper.assertTrue(nether.getBlockState(pos).canSurvive(nether, pos)
                 && nether.getMaxLocalRawBrightness(pos.above()) < 9,
@@ -117,8 +118,8 @@ public final class WoodGameTests {
             int leaves = 0;
             for (BlockPos scan : BlockPos.betweenClosed(pos.offset(-8, 0, -8), pos.offset(8, 29, 8))) {
                 Block block = nether.getBlockState(scan).getBlock();
-                if (block == OverdimsWoodBlocks.WOODS.get(wood).get(Wood.BlockType.LOG).get()) logs++;
-                if (block == OverdimsWoodBlocks.WOODS.get(wood).get(Wood.BlockType.LEAVES).get()) leaves++;
+                if (block == OverdimsWoodBlocks.SETS.get(wood).block(Wood.BlockType.LOG).get()) logs++;
+                if (block == OverdimsWoodBlocks.SETS.get(wood).block(Wood.BlockType.LEAVES).get()) leaves++;
             }
             helper.assertTrue(logs >= 3 && leaves > 0, "Dark Nether sapling must grow into a tree: " + wood);
         }
@@ -134,8 +135,10 @@ public final class WoodGameTests {
             && BuiltInRegistries.MENU.keySet().stream().noneMatch(id -> id.getNamespace().equals(TFCOverdims.MOD_ID)),
             "Wood must use existing TFC block entities and menus");
         for (OverdimsWood wood : OverdimsWood.values()) {
+            helper.assertTrue(TfcWoodApi.getWood(OverdimsWoodBlocks.SETS.get(wood).id()).isPresent(),
+                "Wood set must register in TfcWoodApi: " + wood);
             for (Wood.BlockType type : Wood.BlockType.values()) {
-                Block block = OverdimsWoodBlocks.WOODS.get(wood).get(type).get();
+                Block block = OverdimsWoodBlocks.SETS.get(wood).block(type).get();
                 helper.assertTrue(BuiltInRegistries.BLOCK.getKey(block).equals(ResourceLocation.fromNamespaceAndPath(
                     TFCOverdims.MOD_ID, type.nameFor(wood))), "Missing TFC wood block " + type + " / " + wood);
                 if (type.needsItem()) {
@@ -204,12 +207,12 @@ public final class WoodGameTests {
         for (OverdimsWood wood : OverdimsWood.values()) {
             for (Wood.BlockType support : List.of(Wood.BlockType.VERTICAL_SUPPORT,
                 Wood.BlockType.HORIZONTAL_SUPPORT)) {
-                helper.assertTrue(OverdimsWoodBlocks.WOODS.get(wood).get(support).get().defaultBlockState()
+                helper.assertTrue(OverdimsWoodBlocks.SETS.get(wood).block(support).get().defaultBlockState()
                     .is(TagKey.create(Registries.BLOCK, ResourceLocation.parse("tfc:support_beams"))),
                     "Nether support must protect collapsible blocks");
             }
             for (Wood.BlockType type : Wood.BlockType.values()) {
-                Block block = OverdimsWoodBlocks.WOODS.get(wood).get(type).get();
+                Block block = OverdimsWoodBlocks.SETS.get(wood).block(type).get();
                 if (!(block instanceof EntityBlock)) continue;
                 helper.getLevel().setBlock(pos.below(), Blocks.CRIMSON_NYLIUM.defaultBlockState(), 3);
                 helper.getLevel().setBlock(pos, block.defaultBlockState(), 3);
@@ -264,7 +267,7 @@ public final class WoodGameTests {
                     && state.getValue(TFCLeavesBlock.DISTANCE) == 1, "Adjacent logs must support nonpersistent leaves");
                 state.randomTick(level, pos, RandomSource.create(123));
                 helper.assertTrue(level.getBlockState(pos).is(state.getBlock()), "Supported leaves must not decay");
-                helper.assertTrue(new ItemStack(OverdimsWoodBlocks.LUMBER.get(wood).get()).is(
+                helper.assertTrue(new ItemStack(OverdimsWoodBlocks.SETS.get(wood).lumber().get()).is(
                     TagKey.create(Registries.ITEM, ResourceLocation.parse("tfc:lumber"))), "Generic lumber recipes must accept Nether lumber");
             }
             helper.succeed();
@@ -406,8 +409,8 @@ public final class WoodGameTests {
             int leaves = 0;
             for (BlockPos scan : BlockPos.betweenClosed(tree.offset(-8, 0, -8), tree.offset(8, 29, 8))) {
                 Block block = helper.getLevel().getBlockState(scan).getBlock();
-                if (block == OverdimsWoodBlocks.WOODS.get(wood).get(Wood.BlockType.LOG).get()) logs++;
-                if (block == OverdimsWoodBlocks.WOODS.get(wood).get(Wood.BlockType.LEAVES).get()) leaves++;
+                if (block == OverdimsWoodBlocks.SETS.get(wood).block(Wood.BlockType.LOG).get()) logs++;
+                if (block == OverdimsWoodBlocks.SETS.get(wood).block(Wood.BlockType.LEAVES).get()) leaves++;
                 helper.assertTrue(!isGiantFungusBlock(block),
                     "Nether tree must not contain Vanilla giant fungus blocks");
             }
@@ -421,7 +424,7 @@ public final class WoodGameTests {
         helper.getLevel().setDayTime(6000);
         helper.getLevel().updateSkyBrightness();
         for (OverdimsWood wood : OverdimsWood.values()) {
-            var sapling = (TFCSaplingBlock) OverdimsWoodBlocks.WOODS.get(wood).get(Wood.BlockType.SAPLING).get();
+            var sapling = (TFCSaplingBlock) OverdimsWoodBlocks.SETS.get(wood).block(Wood.BlockType.SAPLING).get();
             helper.assertTrue(sapling.getTicksToGrow() == 8L * ICalendar.CALENDAR_TICKS_IN_DAY,
                 "Sapling must take eight TFC days");
             BlockPos pos = prepareTreeSite(helper, wood);
@@ -436,8 +439,8 @@ public final class WoodGameTests {
             int leaves = 0;
             for (BlockPos scan : BlockPos.betweenClosed(pos.offset(-8, 0, -8), pos.offset(8, 29, 8))) {
                 Block block = helper.getLevel().getBlockState(scan).getBlock();
-                if (block == OverdimsWoodBlocks.WOODS.get(wood).get(Wood.BlockType.LOG).get()) logs++;
-                if (block == OverdimsWoodBlocks.WOODS.get(wood).get(Wood.BlockType.LEAVES).get()) leaves++;
+                if (block == OverdimsWoodBlocks.SETS.get(wood).block(Wood.BlockType.LOG).get()) logs++;
+                if (block == OverdimsWoodBlocks.SETS.get(wood).block(Wood.BlockType.LEAVES).get()) leaves++;
             }
             helper.assertTrue(logs >= 3 && leaves > 0, "Mature TFC sapling must grow a Nether tree");
         }
@@ -537,7 +540,7 @@ public final class WoodGameTests {
         LogPileBlockEntity pile = new LogPileBlockEntity(pos, TFCBlocks.LOG_PILE.get().defaultBlockState());
         for (OverdimsWood wood : OverdimsWood.values()) {
             for (Wood.BlockType type : Wood.BlockType.values()) {
-                Block block = OverdimsWoodBlocks.WOODS.get(wood).get(type).get();
+                Block block = OverdimsWoodBlocks.SETS.get(wood).block(type).get();
                 for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                     for (Direction face : Direction.values()) {
                         helper.assertTrue(!state.isFlammable(helper.getLevel(), pos, face)
@@ -590,7 +593,7 @@ public final class WoodGameTests {
             for (Wood.BlockType blockType : List.of(Wood.BlockType.LOG, Wood.BlockType.WOOD,
                 Wood.BlockType.PLANKS)) {
                 var input = CraftingInput.of(1, 1, List.of(new ItemStack(
-                    OverdimsWoodBlocks.WOODS.get(type).get(blockType).get())));
+                    OverdimsWoodBlocks.SETS.get(type).block(blockType).get())));
                 var recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input,
                     helper.getLevel());
                 helper.assertTrue(recipe.isEmpty() || !recipe.orElseThrow().value().assemble(input,

@@ -1,4 +1,4 @@
-package net.claustra01.tfcoverdims.common.blocks;
+package net.claustra01.tfcoverdims.api.rock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,10 +10,13 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.SupportType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -23,13 +26,23 @@ import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.GroundcoverBlock;
 import net.dries007.tfc.util.Helpers;
 
-// TFC's LooseRockBlock fixes count at 1–3. Its groundcover base keeps fluid handling and pickup.
-public final class LooseRockBlock extends GroundcoverBlock {
+/**
+ * Stackable 1-4 count loose rock groundcover block compatible with TFC fluid logging and pickup.
+ */
+public class LooseRockBlock extends GroundcoverBlock {
     public static final IntegerProperty COUNT = IntegerProperty.create("count", 1, 4);
 
-    public LooseRockBlock(Properties properties) {
+    public LooseRockBlock(BlockBehaviour.Properties properties) {
         super(ExtendedProperties.of(properties), Shapes.empty());
         registerDefaultState(defaultBlockState().setValue(COUNT, 1));
+    }
+
+    public static BlockBehaviour.Properties defaultProperties() {
+        return BlockBehaviour.Properties.of().strength(0.05f, 0f).sound(SoundType.STONE).noCollission();
+    }
+
+    public static BlockBehaviour.Properties defaultProperties(MapColor color) {
+        return defaultProperties().mapColor(color);
     }
 
     @Override
@@ -39,8 +52,15 @@ public final class LooseRockBlock extends GroundcoverBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-        Player player, InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(
+        ItemStack stack,
+        BlockState state,
+        Level level,
+        BlockPos pos,
+        Player player,
+        InteractionHand hand,
+        BlockHitResult hit
+    ) {
         if (stack.is(asItem())) {
             int count = state.getValue(COUNT);
             if (hand == InteractionHand.MAIN_HAND && count < 4) {
@@ -60,8 +80,12 @@ public final class LooseRockBlock extends GroundcoverBlock {
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos below = pos.below();
-        return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP,
-            state.getValue(COUNT) == 1 ? SupportType.CENTER : SupportType.FULL);
+        return level.getBlockState(below).isFaceSturdy(
+            level,
+            below,
+            Direction.UP,
+            state.getValue(COUNT) == 1 ? SupportType.CENTER : SupportType.FULL
+        );
     }
 
     @Override

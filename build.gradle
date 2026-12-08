@@ -174,11 +174,36 @@ sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
 
+var compileApiCheck = tasks.register('compileApiCheck', JavaCompile) {
+    source = sourceSets.main.java.matching {
+        include 'net/claustra01/tfcoverdims/api/**'
+    }
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/java/apiCheck')
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+var apiJar = tasks.register('apiJar', Jar) {
+    archiveClassifier = 'api'
+    dependsOn compileApiCheck
+    from(compileApiCheck.map { it.destinationDirectory })
+}
+
+tasks.named('assemble').configure {
+    dependsOn apiJar
+}
+
+tasks.named('check').configure {
+    dependsOn compileApiCheck
+}
+
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
             from components.java
+            artifact apiJar
         }
     }
     repositories {

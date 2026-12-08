@@ -3,18 +3,18 @@ package net.claustra01.tfcoverdims;
 import net.dries007.tfc.config.TFCConfig;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 
+import net.claustra01.tfcoverdims.api.climate.TfcClimateApi;
+import net.claustra01.tfcoverdims.api.wood.TfcWoodApi;
 import net.claustra01.tfcoverdims.climate.OverdimsClimateModels;
-import net.claustra01.tfcoverdims.common.blocks.OverdimsBlocks;
+import net.claustra01.tfcoverdims.common.OverdimsRegistries;
 import net.claustra01.tfcoverdims.common.growth.CalendarGrowth;
-import net.claustra01.tfcoverdims.common.items.OverdimsItems;
 import net.claustra01.tfcoverdims.common.items.OverdimsCreativeTabs;
+import net.claustra01.tfcoverdims.common.rock.OverdimsRocks;
 import net.claustra01.tfcoverdims.common.wood.OverdimsWoodBlocks;
-import net.claustra01.tfcoverdims.common.wood.OverdimsWood;
-import net.claustra01.tfcoverdims.events.NetherFungusEvents;
 import net.claustra01.tfcoverdims.loot.TfcLootReplacementModifier;
 import net.claustra01.tfcoverdims.worldgen.OverdimsFeatures;
 
@@ -24,17 +24,17 @@ public final class TFCOverdims {
 
     public TFCOverdims(IEventBus modBus) {
         CalendarGrowth.ATTACHMENTS.register(modBus);
-        OverdimsWood.registerWoodTypes();
         OverdimsWoodBlocks.register(modBus);
-        OverdimsBlocks.BLOCKS.register(modBus);
-        OverdimsItems.ITEMS.register(modBus);
+        OverdimsRocks.init();
+        OverdimsRegistries.BLOCKS.register(modBus);
+        OverdimsRegistries.ITEMS.register(modBus);
         OverdimsCreativeTabs.TABS.register(modBus);
-        OverdimsClimateModels.TYPES.register(modBus);
+        OverdimsClimateModels.register(modBus);
         OverdimsFeatures.FEATURES.register(modBus);
         TfcLootReplacementModifier.SERIALIZERS.register(modBus);
         NeoForge.EVENT_BUS.addListener(TFCOverdims::enableNetherPortals);
-        NeoForge.EVENT_BUS.addListener(OverdimsClimateModels::selectClimateModel);
-        NeoForge.EVENT_BUS.addListener(NetherFungusEvents::bonemeal);
+        NeoForge.EVENT_BUS.addListener(TfcClimateApi::applyClimateModel);
+        NeoForge.EVENT_BUS.addListener(TfcWoodApi::onBonemeal);
     }
 
     private static void enableNetherPortals(ServerAboutToStartEvent event) {

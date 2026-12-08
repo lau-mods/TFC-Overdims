@@ -33,9 +33,7 @@ import net.dries007.tfc.util.climate.KoppenClimateClassification;
 import net.dries007.tfc.util.events.SelectClimateModelEvent;
 
 import net.claustra01.tfcoverdims.TFCOverdims;
-import net.claustra01.tfcoverdims.climate.EndClimateModel;
-import net.claustra01.tfcoverdims.climate.ClimateDisplayName;
-import net.claustra01.tfcoverdims.climate.NetherClimateModel;
+import net.claustra01.tfcoverdims.api.climate.TfcClimateApi;
 import net.claustra01.tfcoverdims.climate.OverdimsClimateModels;
 
 @GameTestHolder(TFCOverdims.MOD_ID)
@@ -46,12 +44,12 @@ public final class ClimateGameTests {
     @GameTest(template = "empty", batch = "climate")
     public static void climateDisplayNames(GameTestHelper helper) {
         for (var dimension : List.of(Level.NETHER, Level.END)) {
-            var title = ClimateDisplayName.forDimension(dimension, KoppenClimateClassification.BWH);
+            var title = TfcClimateApi.resolveDisplayName(dimension, KoppenClimateClassification.BWH);
             String expected = dimension == Level.NETHER ? "tfcoverdims.climate.nether" : "tfcoverdims.climate.end";
             helper.assertTrue(title.getContents() instanceof TranslatableContents contents && contents.getKey().equals(expected),
                 "The dimension must have its own climate title: " + dimension.location());
         }
-        var overworld = ClimateDisplayName.forDimension(Level.OVERWORLD, KoppenClimateClassification.BWH);
+        var overworld = TfcClimateApi.resolveDisplayName(Level.OVERWORLD, KoppenClimateClassification.BWH);
         helper.assertTrue(overworld.getContents() instanceof TranslatableContents contents
             && contents.getKey().equals("tfc.enum.koppenclimateclassification.bwh"),
             "Overworld must keep TFC's climate classification");
@@ -70,8 +68,9 @@ public final class ClimateGameTests {
     @GameTest(template = "empty", batch = "climate")
     public static void netherClimate(GameTestHelper helper) {
         ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
-        helper.assertTrue(Climate.get(nether) == NetherClimateModel.INSTANCE, "Nether must select its climate on level load");
-        assertCodec(helper, NetherClimateModel.INSTANCE, OverdimsClimateModels.NETHER.get(), "nether");
+        helper.assertTrue(TfcClimateApi.getBinding(Level.NETHER).isPresent(), "Nether must have an API climate binding");
+        helper.assertTrue(Climate.get(nether) == OverdimsClimateModels.NETHER_MODEL, "Nether must select its climate on level load");
+        assertCodec(helper, OverdimsClimateModels.NETHER_MODEL, OverdimsClimateModels.NETHER.get(), "nether");
 
         List<ResourceKey<Biome>> biomes = List.of(Biomes.NETHER_WASTES, Biomes.BASALT_DELTAS,
             Biomes.CRIMSON_FOREST, Biomes.WARPED_FOREST, Biomes.SOUL_SAND_VALLEY);
@@ -98,8 +97,9 @@ public final class ClimateGameTests {
     @GameTest(template = "empty", batch = "climate")
     public static void endClimate(GameTestHelper helper) {
         ServerLevel end = helper.getLevel().getServer().getLevel(Level.END);
-        helper.assertTrue(Climate.get(end) == EndClimateModel.INSTANCE, "End must select its climate on level load");
-        assertCodec(helper, EndClimateModel.INSTANCE, OverdimsClimateModels.END.get(), "end");
+        helper.assertTrue(TfcClimateApi.getBinding(Level.END).isPresent(), "End must have an API climate binding");
+        helper.assertTrue(Climate.get(end) == OverdimsClimateModels.END_MODEL, "End must select its climate on level load");
+        assertCodec(helper, OverdimsClimateModels.END_MODEL, OverdimsClimateModels.END.get(), "end");
 
         List<ResourceKey<Biome>> biomes = List.of(Biomes.THE_END, Biomes.END_HIGHLANDS,
             Biomes.END_MIDLANDS, Biomes.SMALL_END_ISLANDS, Biomes.END_BARRENS);
@@ -134,7 +134,8 @@ public final class ClimateGameTests {
 
         SelectClimateModelEvent event = new SelectClimateModelEvent(overworld);
         event.setModel(original);
-        OverdimsClimateModels.selectClimateModel(event);
+        TfcClimateApi.applyClimateModel(event);
+        helper.assertTrue(TfcClimateApi.getBinding(Level.OVERWORLD).isEmpty(), "Overworld must remain unbound in TfcClimateApi");
         helper.assertTrue(event.getModel() == original, "Overworld model selection must leave the current model untouched");
         Climate.chooseModelForWorld(overworld);
         helper.assertTrue(Climate.get(overworld) == original, "TFC must keep selecting the same Overworld climate");

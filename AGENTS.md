@@ -13,9 +13,15 @@ M12 の Nether Gravel 置換、および GameTest / E2E シナリオを実装し
 ## M01 気候と構成
 
 - 基本パッケージは `net.claustra01.tfcoverdims`、エントリは `TFCOverdims`。
-  `.climate` にモデルと DeferredRegister、`.gametest` に検証を置く。
-  クライアント専用クラスは参照しない。
-- 気候モデル型 ID は `tfcoverdims:nether` と `tfcoverdims:end`。
+  他 MOD 向けの公開 API は `net.claustra01.tfcoverdims.api`（`.climate` / `.rock` / `.wood`）に配置し、
+  `./gradlew build` の `compileApiCheck` で内部実装・クライアント専用クラスへの非依存を検査したうえで
+  `apiJar`（`tfcoverdims-<version>-api.jar`）を生成・publish 可能とする。
+  本体の気候登録は `.climate.OverdimsClimateModels`、検証は `.gametest` に置く。
+  クライアント専用クラスは API 及び共通コードから参照しない。
+- 気候 API (`net.claustra01.tfcoverdims.api.climate`) は `TfcClimateApi`、
+  `DimensionClimateModel`、`DimensionClimateBinding`、`AltitudeAdjustment` を提供する。
+  気候モデル型 ID は `tfcoverdims:nether` と `tfcoverdims:end` で、
+  `TfcClimateApi.registerDimension` と `TfcClimateApi.applyClimateModel` を介して
   TFC の `SelectClimateModelEvent` で Nether / End にだけ割り当て、
   Overworld のモデル選択・計算には介入しない。
 - Nether の基準気温は次の表に従う。未掲載の Nether バイオームは 70 ℃。
@@ -32,8 +38,8 @@ M12 の Nether Gravel 置換、および GameTest / E2E シナリオを実装し
   `Mth.clampedMap(Y, 32, 128, -5, 5)` ℃を引く。平均・瞬間降水量は 0 mm。
   End は全バイオーム・高度で平均 20 ℃、瞬間 20 ℃、降水量 0 mm。
   両モデルとも季節変動はなく、TFC の既存 Calendar を全 Dimension で共用する。
-- クライアントの TFC ClimateScreen は分類名のみを Dimension に応じて
-  `The Nether` / `The End`（日本語はネザーの気候 / エンドの気候）へ置き換える。
+- クライアントの TFC ClimateScreen は `ClimateScreenMixin` から `TfcClimateApi.resolveDisplayName` を呼び、
+  分類名のみを登録済み Dimension に応じて `The Nether` / `The End`（日本語はネザーの気候 / エンドの気候）へ置き換える。
   気温・降水量の数値と Overworld の Köppen 分類は変更しない。
 - TFC 4.2.12 は Modrinth Maven から `compileOnly` と `localRuntime` で参照する。
   mod metadata では `tfc` を required、`[4.2.12,)`、ordering AFTER とする。
@@ -58,10 +64,13 @@ M12 の Nether Gravel 置換、および GameTest / E2E シナリオを実装し
   limestone 小石・Brick を原本に、形状と alpha を保って End Stone 色へ変換する。
 - `tfcoverdims:main` Creative Tab に本 MOD の登録アイテムをすべて表示する。
   Tab 名は en_us / ja_jp に定義し、Loose Netherrack をアイコンにする。
-- `.common.blocks.LooseRockBlock` は TFC の `GroundcoverBlock` を継承する。
+- `net.claustra01.tfcoverdims.api.rock.LooseRockBlock` は TFC の `GroundcoverBlock` を継承する。
   TFC の `LooseRockBlock` は COUNT が 1～3 のため、独自の COUNT 1～4 を使い、
   同じ小石で右クリックすると1個増加、空の手などで回収すると全個数を返す。
   破壊・支持ブロック消失時の loot も COUNT と同数。流体処理と回収は基底に従う。
+  石材 API (`TfcRockApi`, `TfcRockSpec`, `TfcRockSet`, `TfcRockNaming`) により、
+  `RegistryRock` を実装した部分・完全石材セットを任意の名前空間に登録でき、
+  本体の岩石登録は `.common.rock.OverdimsRocks` で行う。
 - Netherrack / Blackstone / End Stone の block loot のみを上書きする。
   `tfc:is_isolated` なら元ブロック1個、それ以外は対応する Loose Rock を uniform 2～4個。
   3種を `tfc:breaks_when_isolated` に追加して TFC の孤立検出を使う。
@@ -135,7 +144,10 @@ M12 の Nether Gravel 置換、および GameTest / E2E シナリオを実装し
 
 ## M04 Nether 木材
 
-- `.common.wood.OverdimsWood` は `RegistryWood` を実装し、CRIMSON / WARPED のみを追加する。
+- 木材 API (`net.claustra01.tfcoverdims.api.wood`) は `TfcWoodApi`、`TfcWoodMetadata`、
+  `SimpleTfcWood`、`DimensionSaplingBlock`、`TfcWoodOptions`、`TfcWoodSet` を提供する。
+  `.common.wood.OverdimsWood` は `TfcWoodMetadata` を用いて `RegistryWood` を実装し、
+  CRIMSON / WARPED のみを追加する。`.common.wood.OverdimsWoodBlocks` が `TfcWoodApi.registerSets` で登録する。
   Block ID は `tfcoverdims:wood/<type>/<crimson|warped>`、Slab / Stairs は
   `tfcoverdims:wood/planks/<wood>_slab` / `<wood>_stairs`。
   `Wood.BlockType` の全43種（log、stripped_log、wood、stripped_wood、leaves、planks、
@@ -146,17 +158,18 @@ M12 の Nether Gravel 置換、および GameTest / E2E シナリオを実装し
   windmill、water_wheel、crate）を登録する。BlockItem は `needsItem()` に従い、別途
   `wood/lumber/<wood>`、`wood/support/<wood>`、`wood/sign/<wood>` を登録する。
   Vanilla ID は置換せず、Boat、金属 Hanging Sign、独自 BlockEntityType / MenuType は追加しない。
-- Sapling の植栽判定以外は `Wood.BlockType.create(wood)` を使う。
-  `BlockEntityTypeAddBlocksEvent` で TFC の Chest、Trapped Chest、Crate、Barrel、Loom、Sluice、
+- Sapling の植栽判定と暗所成長の選択以外は `Wood.BlockType.create(wood)` を使う。
+  `TfcWoodApi.attachModEvents` の `BlockEntityTypeAddBlocksEvent` で TFC の Chest、Trapped Chest、Crate、Barrel、Loom、Sluice、
   Tool Rack、Bookshelf、Sign（立札・壁札）、Tick Counter（Sapling）、Axle、Bladed Axle、
-  Encased Axle、Clutch、Gear Box、Windmill、Water Wheel、Lectern、Shelf に有効ブロックを追加する。
-  `registerWoodTypes()` で BlockSetType / WoodType を登録し、Sign と
-  Chest / Trapped Chest のアイテム描画登録を client 側に置く。
-- Sapling は8 TFC日。植栽地は `tfc:tree_grows_on` または TFC 基底の許可する土壌。
-  本 MOD の Sapling は Nether 内に限り TFC の明るさ9以上の成長条件を外す。
+  Encased Axle、Clutch、Gear Box、Windmill、Water Wheel、Lectern、Shelf に有効ブロックを追加し、
+  `FMLCommonSetupEvent` で植木鉢を接続する。
+  `TfcWoodApi.registerWoodTypes` で BlockSetType / WoodType を登録し、Sign と
+  Chest / Trapped Chest のアイテム描画登録を client 側（`WoodClientEvents` が `TfcWoodApi.registeredWoods()` を走査）に置く。
+- Sapling は8 TFC日。`DimensionSaplingBlock` と `TfcWoodOptions` により、植栽地は `tfc:tree_grows_on` または TFC 基底の許可する土壌とし、
+  Nether 内に限り TFC の明るさ9以上の成長条件を外す。
   成長確率・Calendar の経過時間・土壌判定・他 Dimension の明るさ条件は維持する。
   同 tag に両 Nylium を追加し、樹木 Feature と土壌一覧を共有する。
-  Vanilla の Crimson / Warped Fungus は `BonemealEvent` の cancel だけで巨大化を抑止し、
+  Vanilla の Crimson / Warped Fungus は `TfcWoodApi.disableBonemeal` / `onBonemeal`（`BonemealEvent` の cancel）だけで巨大化を抑止し、
   通常の設置・回収は維持する。
 - 採掘・葉の維持は `minecraft:mineable/axe`、`mineable/hoe`、Block の `logs` / `leaves`、
   建材・設備は Vanilla / TFC / common の対応 tag、Lumber は `tfc:lumber` に接続する。
@@ -357,10 +370,13 @@ M12 の Nether Gravel 置換、および GameTest / E2E シナリオを実装し
   Raw と Hardened の collapse recipe は
   対応する Cobble を返す。Hardened の採掘 loot は TFC と同じく
   孤立時 Raw、その他は Loose 1～4個とする。
-- `HardenUndersideFeature` を共用する `tfcoverdims:harden_nether_ceiling`（Netherrack）と
+- `net.claustra01.tfcoverdims.api.rock.HardenUndersideFeature` を共用し、
+  `TfcRockApi.registerUndersideHardeningFeature` で登録する `tfcoverdims:harden_nether_ceiling`（Netherrack）と
   `tfcoverdims:harden_end_underside`（End Stone）を Nether / End の
   `top_layer_modification` に1回置き、チャンク内の全高度で Air / Cave Air の直上にある
   対象岩石のみを対応する Hardened に置き換える。構造物の bounding box 内は除外する。
+- API 統合検証は `ApiIntegrationGameTests`（`climateApiCustomDimension`、
+  `rockApiCustomNamespace`、`woodApiCustomNamespaceAndBonemeal`、`apiPackageIsolation`）で行う。
 - GameTest は F017-001=`cobblecraft`、F017-002=`hardenedcraft`、
   F017-003 / F019-003=`rockcollapserules`、
   F017-002 / F017-003=`hardenedloot`、F019-001 / F019-002=

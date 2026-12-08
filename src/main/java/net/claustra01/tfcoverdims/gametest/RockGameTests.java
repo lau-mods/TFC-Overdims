@@ -46,14 +46,17 @@ import net.dries007.tfc.util.loot.TFCLoot;
 import net.dries007.tfc.util.tracker.WorldTracker;
 
 import net.claustra01.tfcoverdims.TFCOverdims;
-import net.claustra01.tfcoverdims.common.blocks.LooseRockBlock;
+import net.claustra01.tfcoverdims.api.rock.LooseRockBlock;
+import net.claustra01.tfcoverdims.api.rock.TfcRockApi;
 import net.claustra01.tfcoverdims.common.blocks.OverdimsBlocks;
+import net.claustra01.tfcoverdims.common.rock.OverdimsRocks;
 
 @GameTestHolder(TFCOverdims.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class RockGameTests {
     @GameTest(template = "empty", batch = "climate")
     public static void netherrackLoot(GameTestHelper helper) {
+        helper.assertTrue(TfcRockApi.getRock(OverdimsRocks.NETHERRACK.id()).isPresent(), "Netherrack rock set must register in TfcRockApi");
         assertRockLoot(helper, Blocks.NETHERRACK, OverdimsBlocks.LOOSE_NETHERRACK.get());
         assertOreLoot(helper, Blocks.NETHER_GOLD_ORE, Items.GOLD_NUGGET, 2, 6);
         assertOreLoot(helper, Blocks.NETHER_QUARTZ_ORE, Items.QUARTZ, 1, 1);
@@ -63,6 +66,7 @@ public final class RockGameTests {
 
     @GameTest(template = "empty", batch = "climate")
     public static void blackstoneLoot(GameTestHelper helper) {
+        helper.assertTrue(TfcRockApi.getRock(OverdimsRocks.BLACKSTONE.id()).isPresent(), "Blackstone rock set must register in TfcRockApi");
         assertRockLoot(helper, Blocks.BLACKSTONE, OverdimsBlocks.LOOSE_BLACKSTONE.get());
         for (long seed = 1; seed <= 32; seed++) {
             var drops = drops(helper, Blocks.GILDED_BLACKSTONE, false, seed);
@@ -77,6 +81,7 @@ public final class RockGameTests {
 
     @GameTest(template = "empty", batch = "climate")
     public static void endStoneLoot(GameTestHelper helper) {
+        helper.assertTrue(TfcRockApi.getRock(OverdimsRocks.END_STONE.id()).isPresent(), "End stone rock set must register in TfcRockApi");
         assertRockLoot(helper, Blocks.END_STONE, OverdimsBlocks.LOOSE_END_STONE.get());
         helper.succeed();
     }
