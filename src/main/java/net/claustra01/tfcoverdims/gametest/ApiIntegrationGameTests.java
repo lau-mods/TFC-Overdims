@@ -5,8 +5,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
+import com.google.gson.JsonElement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -46,6 +49,9 @@ import net.claustra01.tfcoverdims.TFCOverdims;
 import net.claustra01.tfcoverdims.api.climate.AltitudeAdjustment;
 import net.claustra01.tfcoverdims.api.climate.DimensionClimateModel;
 import net.claustra01.tfcoverdims.api.climate.TfcClimateApi;
+import net.claustra01.tfcoverdims.api.datagen.TfcAssetData;
+import net.claustra01.tfcoverdims.api.datagen.TfcRockDataOptions;
+import net.claustra01.tfcoverdims.api.datagen.TfcWoodDataOptions;
 import net.claustra01.tfcoverdims.api.rock.HardenUndersideFeature;
 import net.claustra01.tfcoverdims.api.rock.LooseRockBlock;
 import net.claustra01.tfcoverdims.api.rock.TfcRockApi;
@@ -261,6 +267,53 @@ public final class ApiIntegrationGameTests {
             && level.getBlockState(ceiling.above()).is(Blocks.DEEPSLATE)
             && level.getBlockState(nonTarget).is(Blocks.BEDROCK),
             "HardenUndersideFeature must harden only exposed target underside blocks");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "climate")
+    public static void datagenApiPatterns(GameTestHelper helper) {
+        DeferredRegister.Blocks blocks = DeferredRegister.createBlocks("examplemod");
+        DeferredRegister.Items items = DeferredRegister.createItems("examplemod");
+        TfcRockSet<LooseRockBlock> rock = TfcRockApi.createDetached(
+            blocks,
+            items,
+            TfcRockSpec.builder("moonstone", Rock.BASALT)
+                .existingBlock(Rock.BlockType.RAW, Blocks.DEEPSLATE)
+                .withLooseRock()
+                .withBrickItem()
+                .withCobble()
+                .withHardened()
+                .build()
+        );
+        SimpleTfcWood wood = SimpleTfcWood.builder("examplemod", "skyroot", MapColor.COLOR_CYAN, MapColor.COLOR_BLUE).build();
+        TfcWoodSet<SimpleTfcWood> set = TfcWoodApi.createDetachedSet(
+            blocks,
+            items,
+            wood,
+            TfcWoodOptions.builder().build()
+        );
+
+        Map<ResourceLocation, JsonElement> assets = new LinkedHashMap<>();
+        TfcAssetData.addRock(rock, TfcRockDataOptions.defaults(), assets::put);
+        TfcAssetData.addWood(set, TfcWoodDataOptions.defaults(), assets::put);
+
+        var looseState = assets.get(ResourceLocation.fromNamespaceAndPath("examplemod", "blockstates/loose_moonstone"));
+        var cobbleModel = assets.get(ResourceLocation.fromNamespaceAndPath("examplemod", "models/block/cobble_moonstone"));
+        helper.assertTrue(looseState != null
+            && looseState.getAsJsonObject().getAsJsonObject("variants").get("count=4").isJsonArray()
+            && looseState.toString().contains("examplemod:block/loose_moonstone_4"),
+            "Rock asset generation must create loose blockstates for the caller namespace");
+        helper.assertTrue(cobbleModel != null
+            && cobbleModel.getAsJsonObject().getAsJsonObject("textures").get("all").getAsString()
+                .equals("examplemod:block/cobble_moonstone"),
+            "Rock asset generation must create cobble models with caller textures");
+        helper.assertTrue(assets.containsKey(ResourceLocation.fromNamespaceAndPath("examplemod", "models/item/moonstone_brick")),
+            "Rock asset generation must create the brick item model");
+        helper.assertTrue(assets.containsKey(ResourceLocation.fromNamespaceAndPath("examplemod", "blockstates/wood/planks/skyroot"))
+            && assets.containsKey(ResourceLocation.fromNamespaceAndPath("examplemod", "models/block/wood/barrel/skyroot"))
+            && assets.containsKey(ResourceLocation.fromNamespaceAndPath("examplemod", "models/item/wood/lumber/skyroot"))
+            && assets.size() > 150,
+            "Wood asset generation must create every blockstate and model for the caller namespace");
         helper.succeed();
     }
 

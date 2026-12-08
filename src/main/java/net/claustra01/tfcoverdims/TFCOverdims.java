@@ -15,6 +15,7 @@ import net.claustra01.tfcoverdims.common.growth.CalendarGrowth;
 import net.claustra01.tfcoverdims.common.items.OverdimsCreativeTabs;
 import net.claustra01.tfcoverdims.common.rock.OverdimsRocks;
 import net.claustra01.tfcoverdims.common.wood.OverdimsWoodBlocks;
+import net.claustra01.tfcoverdims.datagen.OverdimsData;
 import net.claustra01.tfcoverdims.loot.TfcLootReplacementModifier;
 import net.claustra01.tfcoverdims.worldgen.OverdimsFeatures;
 
@@ -32,6 +33,7 @@ public final class TFCOverdims {
         OverdimsClimateModels.register(modBus);
         OverdimsFeatures.FEATURES.register(modBus);
         TfcLootReplacementModifier.SERIALIZERS.register(modBus);
+        modBus.addListener(OverdimsData::gather);
         NeoForge.EVENT_BUS.addListener(TFCOverdims::enableNetherPortals);
         NeoForge.EVENT_BUS.addListener(TfcClimateApi::applyClimateModel);
         NeoForge.EVENT_BUS.addListener(TfcWoodApi::onBonemeal);

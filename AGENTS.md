@@ -411,6 +411,31 @@ M12 の Nether Gravel 置換、および GameTest / E2E シナリオを実装し
 - GameTest は F018-001=`nethergravelore`、F018-002=`nethergravelsurface`。
   classname はどちらも `tfcoverdims:empty`。
 
+## データ生成
+
+- `net.claustra01.tfcoverdims.api.datagen` は `TfcDataGenerator`、`TfcRockData`、
+  `TfcRockDataOptions`、`TfcWoodData`、`TfcWoodDataOptions`、`TfcAssetData` を提供する。
+  `TfcDataGenerator.forMod(namespace).rock(set, options).wood(set, options).disableRecipes(...)` に
+  登録済みの `TfcRockSet` / `TfcWoodSet` を渡し、`register(GatherDataEvent)` で
+  server 側 data provider と client 側 asset provider を追加する。
+- server 側では recipes、block loot、block / item tags、`tfc:item_size`、`tfc:support`、
+  configured / placed feature、biome modifier、`neoforge:false` の無効 recipe を生成する。
+  `existingBlock` で再利用した Raw / Bricks 等も対象になり、`minecraft:` の Raw loot 上書きも生成する。
+- client 側の Wood asset は TFC 4.2.12 の `assets/tfc/` にある `oak` の blockstate / block model /
+  item model を `ModList` の mod file から読み、Wood 固有の `tfc:block/wood/.../oak` と
+  `tfc:item/wood/.../oak` だけを登録先 namespace と木名へ置換する。`tfc:block/barrel` などの
+  汎用 parent は TFC を共有し、cutout / cutout_mipped の render type と Sign item の overlay だけ補う。
+  Rock asset は Loose / Cobble / Hardened の blockstate と item model、Cobble / Hardened の
+  block model をコードで組み立てる。Loose Rock の block model は岩石ごとの形状を持つため手動 resource とする。
+- datagen 用の JSON テンプレート resource は持たない。API jar もテンプレートを同梱しない。
+- 本体の生成設定は `.datagen.OverdimsData`。`TFCOverdims` の mod bus で `GatherDataEvent` を購読し、
+  `./gradlew runData` の出力先を `src/generated/resources` とする。生成物は commit し、
+  同名 JSON を `src/main/resources` に重複配置しない。
+- 主な手動維持 resource は block / item texture、lang、Loose Rock の block model、
+  structure NBT、food、loot modifier、M07 / M08 / M12 の上書き data、
+  `tfc:tree_grows_on` と `minecraft:piglin_loved` のクロスカット tag などとする。
+- 生成変更後の確認は `./gradlew runData`、`./gradlew build`、`./gradlew runGameTestServer`。
+
 ## Harness runtime
 
 - Minecraft 1.21.1、Java 21、NeoForge 21.1.264 を使用する。
